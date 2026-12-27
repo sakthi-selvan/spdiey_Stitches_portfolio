@@ -1,0 +1,16 @@
+{
+  "name": "spidey-stiches-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=site/app.js",
+    "dev": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=site/app.js --servedir=site --serve=127.0.0.1:4178"
+  },
+  "devDependencies": {
+    "@fontsource/baloo-thambi-2": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

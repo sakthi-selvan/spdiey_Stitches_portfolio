@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spidey Stiches | Handmade crochet flowers, bags and gifts</title>
+<meta name="description" content="Crochet bags, flower hair clips, tie bands and bouquets, made by hand. Choose your colours and order on Instagram.">
+<meta property="og:title" content="Spidey Stiches: flowers that never wilt">
+<meta property="og:description" content="Handmade crochet bags, hair clips and bouquets. Choose your colours and order on Instagram.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffbe1a">
+<link rel="icon" href="spider.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/baloo-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#design">Skip to ordering</a>
+<header>
+  <a class="logo" href="#top"><img src="spider.svg" alt="" width="40" height="48">Spidey Stiches</a>
+  <nav aria-label="Main"><a href="#work">The work</a><a href="#how">How to order</a><a class="btn small" href="#design">Design yours</a></nav>
+</header>
+<canvas id="yarn" aria-hidden="true"></canvas>
+
+<main id="top">
+  <section class="sun hero">
+    <div class="copy">
+      <h1>Flowers that never wilt.</h1>
+      <p class="lead">Bags, hair clips, bands and bouquets, crocheted by hand, loop by loop. Pick your colours and we’ll make it yours.</p>
+      <p class="acts"><a class="btn" href="#design">Design yours</a><a class="link" href="#work">See the work</a></p>
+    </div>
+    <div class="stage" data-shape="bag"><p class="hint">Drag to turn it</p></div>
+  </section>
+
+  <section class="teal flip" id="work">
+    <div class="stage" data-shape="tote"></div>
+    <div class="copy">
+      <h2>Sunflower tote</h2>
+      <p>A leaf-print tote with one big crochet sunflower stitched to the front.</p>
+      <div data-photo="tote"></div>
+      <p class="acts"><a class="btn" href="#design" data-order="tote">Order this tote</a><a class="link" href="https://www.instagram.com/spidey_stiches786/reel/DhUdeejuMPh/" target="_blank" rel="noopener">Watch the reel</a></p>
+    </div>
+  </section>
+
+  <section class="pink">
+    <div class="copy">
+      <h2>Flower hair clip</h2>
+      <p>Soft white petals around a sunny centre. Wear one, or order a set for sisters, bridesmaids or the whole class.</p>
+      <div data-photo="clip"></div>
+      <p class="acts"><a class="btn" href="#design" data-order="clip">Order this clip</a><a class="link" href="https://www.instagram.com/spidey_stiches786/reel/DhJ3NByOJIB/" target="_blank" rel="noopener">Watch the reel</a></p>
+    </div>
+    <div class="stage" data-shape="clip"></div>
+  </section>
+
+  <section class="maroon flip">
+    <div class="stage" data-shape="band"></div>
+    <div class="copy">
+      <h2>Rosebud tie band</h2>
+      <p>A row of pink buds on green, edged in cream, with a little flower at the end of each tie.</p>
+      <div data-photo="band"></div>
+      <p class="acts"><a class="btn" href="#design" data-order="band">Order this band</a><a class="link" href="https://www.instagram.com/spidey_stiches786/p/Dg4t3WglJbP/" target="_blank" rel="noopener">See the post</a></p>
+    </div>
+  </section>
+
+  <section class="mint">
+    <div class="copy">
+      <h2>Forever bouquet</h2>
+      <p>Daisies, a rose and lilac blossoms, wrapped and tied. The gift that still looks fresh next year.</p>
+      <div data-photo="bouquet"></div>
+      <p class="acts"><a class="btn" href="#design" data-order="bouquet">Order this bouquet</a><a class="link" href="https://www.instagram.com/spidey_stiches786/p/Dgoouf0jhgm/" target="_blank" rel="noopener">See the post</a></p>
+    </div>
+    <div class="stage" data-shape="bouquet"></div>
+  </section>
+
+  <section class="sun flip" id="how">
+    <div class="stage" data-shape="ball"></div>
+    <div class="copy">
+      <h2>From yarn to yours in three steps</h2>
+      <ol>
+        <li><h3>Choose a piece and its colours</h3><p>The designer below shows your version as you pick.</p></li>
+        <li><h3>Send it to us</h3><p>Your order message is written for you. We reply with the price and delivery time.</p></li>
+        <li><h3>We crochet it by hand</h3><p>Work starts once you’ve said yes to both.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cream builder" id="design">
+    <div class="stage" data-shape="custom"><p class="hint">Drag to turn it</p></div>
+    <form class="copy" id="order">
+      <h2>Design yours</h2>
+      <fieldset><legend>Piece</legend><div class="pieces" id="pieces"></div></fieldset>
+      <div id="colours"></div>
+      <div class="fields">
+        <label for="qty">How many<input id="qty" name="qty" type="number" min="1" max="500" value="1" inputmode="numeric" required></label>
+        <label for="by">Needed by (optional)<input id="by" name="by" type="date"></label>
+        <label for="who">Your name (optional)<input id="who" name="who" autocomplete="given-name" maxlength="60"></label>
+        <label for="note">Anything else (optional)<input id="note" name="note" maxlength="300" placeholder="A gift, a size, another idea"></label>
+      </div>
+      <details><summary>Read your order message</summary><pre id="preview"></pre></details>
+      <button class="btn" id="send" type="submit">Copy order and continue</button>
+      <p class="fine" id="sendhint">Next, you paste it into our Instagram chat. Asking for a price is free, and we’ll confirm the exact shades with you.</p>
+      <div id="done" role="status" hidden><p id="donetext"></p><a class="btn" id="open" data-dm href="https://ig.me/m/spidey_stiches786" target="_blank" rel="noopener">Open Instagram chat</a></div>
+    </form>
+  </section>
+
+  <section class="maroon flip end">
+    <div class="stage" data-shape="spider"></div>
+    <div class="copy">
+      <h2>Got something else in mind?</h2>
+      <p>If it can be looped, we’d love to try. Send a picture or an idea and ask.</p>
+      <p class="acts"><a class="btn" data-dm href="https://ig.me/m/spidey_stiches786" target="_blank" rel="noopener">Message us</a><a class="link" href="https://www.instagram.com/spidey_stiches786/" target="_blank" rel="noopener">Follow @spidey_stiches786</a></p>
+    </div>
+  </section>
+</main>
+<a class="btn" id="quick" href="#design">Design yours</a>
+<footer><p>Spidey Stiches. Loop by loop, creating magic.</p><p>3D models are illustrations. Every handmade piece varies a little.</p></footer>
+<noscript><p class="nojs">Order by message: <a href="https://www.instagram.com/spidey_stiches786/">@spidey_stiches786 on Instagram</a></p></noscript>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
