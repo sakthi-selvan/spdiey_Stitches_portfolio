@@ -87,7 +87,22 @@ class Work {
   }
 }
 
+const cache = {};
+// The customer's picture, one stitch per colour sample, worked in rows like real crochet.
+let picture = null;
+export function setPicture(p) { picture = p; delete cache.photo; }
+export const pictureColour = i => picture.rgb[i];
+
 const make = {
+  photo(w) {
+    const { cols, rows } = picture || { cols: 53, rows: 54 }, st = 1.9 / Math.max(cols, rows);
+    w.rgb = [];
+    for (let j = 0; j < rows; j++) for (let k = 0; k < cols; k++) {
+      const i = j % 2 ? cols - 1 - k : k, x = (i - (cols - 1) / 2) * st, y = (j - (rows - 1) / 2) * st;
+      w.add(V(x, y, .035 * sin(x * 3.1 + y * 1.3)), V(-.11 * cos(x * 3.1 + y * 1.3), 0, 1), V(0, 1, 0), st * 1.3, 0);
+      w.rgb.push(j * cols + i);
+    }
+  },
   bag(w) {
     w.within(V(0, -.33, 0), [0, 0, 0], 1, () => {
       w.within(V(0, 0, .1), [0, 0, 0], .82, () => w.flower({ n: 12, r0: .3, L: .38, W: .088, step: .058, petal: 1, core: 2, coreR: .36, dome: .17, lift: .17, cup: .06, layers: 2 }));
@@ -197,10 +212,9 @@ const make = {
 
 export const DEFAULT = {
   bag: ['#8d1029', '#ffb007', '#fff0cc'], tote: ['#fbf4e4', '#ffae0a', '#5c3520'], clip: ['#2f8a48', '#ffffff', '#ffbf1f'],
-  band: ['#fff8ea', '#f2749b', '#0f7d47'], bouquet: ['#f3b61f', '#ffe98a', '#f59f0a'], ball: ['#8d1029', '#b01c3a', '#fff0cc'], spider: ['#1f7a80', '#8fd0cb', '#fff3d6']
+  band: ['#fff8ea', '#f2749b', '#0f7d47'], bouquet: ['#f3b61f', '#ffe98a', '#f59f0a'], ball: ['#8d1029', '#b01c3a', '#fff0cc'], spider: ['#1f7a80', '#8fd0cb', '#fff3d6'], photo: ['#f8b9c7', '#ffb007', '#5c3520']
 };
 
-const cache = {};
 export function shape(name) {
   if (!cache[name]) { const w = new Work(); make[name](w); cache[name] = w; }
   return cache[name];

@@ -12,5 +12,8 @@
     "@fontsource/mukta": "^6.0.0",
     "esbuild": "^0.28.2",
     "three": "^0.187.0"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
   }
 }

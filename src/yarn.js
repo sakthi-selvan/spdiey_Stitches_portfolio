@@ -1,6 +1,6 @@
 // Draws one product as instanced yarn stitches, and re-crochets it into the next on the GPU.
 import * as T from 'three';
-import { shape, NAMES, FIXED, DEFAULT } from './shapes.js';
+import { shape, NAMES, FIXED, DEFAULT, pictureColour } from './shapes.js';
 
 const COUNT = Math.max(...NAMES.map(n => shape(n).p.length));
 
@@ -83,9 +83,10 @@ export function yarnMesh(low) {
   const col = new T.Color();
   const paint = (slot, name, colours) => {
     const w = shape(name), n = w.p.length, pal = {};
+    const rgb = w.rgb?.map(j => { const [r, g, b] = pictureColour(j); col.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace); return [col.r, col.g, col.b]; });
     for (const r of new Set(w.r)) { col.set(r < 3 ? (colours || DEFAULT[name])[r] : FIXED[r]); pal[r] = [col.r, col.g, col.b]; }
     for (let i = 0; i < M; i++) {
-      const k = Math.floor(i * n / M), c = pal[w.r[k]], v = .93 + .14 * ((k * 7919 % 97) / 97);
+      const k = Math.floor(i * n / M), c = w.rgb ? rgb[k] : pal[w.r[k]], v = .93 + .14 * ((k * 7919 % 97) / 97);
       C[slot].array.set([c[0] * v, c[1] * v, c[2] * v], i * 3);
     }
     C[slot].needsUpdate = true;

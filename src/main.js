@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { yarnMesh, hookMesh } from './yarn.js';
-import { DEFAULT } from './shapes.js';
+import { setPicture } from './shapes.js';
+import { ideaForm, sample } from './idea.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const cfg = Object.assign({ instagram: 'spidey_stiches786', whatsapp: '', photos: {} }, window.SPIDEY);
@@ -84,6 +85,9 @@ form.addEventListener('submit', async e => {
   done.hidden = false; $('#open').focus();
 });
 
+setPicture(sample());
+ideaForm({ yarn: YARN, wa, dm, onPhoto(p) { setPicture(p); scene3d?.photo(); } });
+
 for (const [piece, src] of Object.entries(cfg.photos)) {
   const spot = $(`[data-photo="${piece}"]`); if (!spot || !src) continue;
   const img = new Image(); img.src = src; img.alt = `${PIECES[piece][0]} made by Spidey Stiches`; img.loading = 'lazy'; spot.append(img);
@@ -94,7 +98,7 @@ const seen = new Set(), watch = new IntersectionObserver(es => {
   for (const e of es) seen[e.isIntersecting ? 'add' : 'delete'](e.target);
   $('#quick').classList.toggle('on', !seen.size);
 }, { rootMargin: '-20% 0px' });
-[$('.hero'), $('#design'), $('.end')].forEach(s => watch.observe(s));
+[$('.hero'), $('#idea'), $('#design'), $('.end')].forEach(s => watch.observe(s));
 
 /* ---------- 3D ---------- */
 function start3d() {
@@ -115,7 +119,7 @@ function start3d() {
   const stages = $$('[data-shape]');
   const nameOf = i => i < 0 ? 'ball' : stages[i].dataset.shape === 'custom' ? order.piece : stages[i].dataset.shape;
   const colOf = i => i >= 0 && stages[i].dataset.shape === 'custom' ? orderHex() : null;
-  const custom = stages.findIndex(s => s.dataset.shape === 'custom');
+  const custom = stages.findIndex(s => s.dataset.shape === 'custom'), photo = stages.findIndex(s => s.dataset.shape === 'photo');
 
   let W = 0, H = 0, pair = -9, p = calm.matches ? 0 : -1, swapT = 1, intro = !calm.matches, t0 = 0, last = 0;
   let tick = false, slow = 16, late = 0, level = 0;
@@ -141,7 +145,8 @@ function start3d() {
     // which two sections is the middle of the screen between?
     const rect = stages.map(s => { const r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.min(r.width, r.height) }; });
     const mid = H / 2; let a = 0; while (a < rect.length - 2 && rect[a + 1].y < mid) a++;
-    const A = rect[a], B = rect[a + 1], f = smooth((1 - (B.y - mid) / Math.min(B.y - A.y, a === custom ? H * .55 : H) - .16) / .68), goal = a + f;
+    if (!H || !(rect[a + 1].y > rect[a].y)) return; // page not laid out yet
+    const A = rect[a], B = rect[a + 1], f = smooth((1 - (B.y - mid) / Math.min(B.y - A.y, a === custom || a === photo ? H * .55 : H) - .16) / .68), goal = a + f;
 
     if (intro) {
       t0 ||= now; const k = (now - t0) / 3200; p = -1 + Math.min(1, k);
@@ -152,11 +157,12 @@ function start3d() {
       p += (goal - p) * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - p) < .0008) p = goal;
     }
     let base = Math.min(Math.floor(p), stages.length - 2), mix = p - base;
-    if (base !== pair || dirty === 'load') { setPair(base); dirty = true; }
+    const replaying = swapT < 1 && Math.abs(p - swapAt) < .02;
+    if (!replaying && (base !== pair || dirty === 'load')) { setPair(base); dirty = true; }
     if (swapT < 1) swapT = calm.matches ? 1 : Math.min(1, swapT + dt / 1.5);
     // inside the builder a change of piece replays the crocheting
-    if (swapT < 1 && Math.abs(p - custom) < .02) { yarn.u.uMix.value = swapT; mix = swapT; if (!swapT_loaded) { yarn.pair(swapFrom, swapCol, order.piece, orderHex()); swapT_loaded = true; pair = -5; } }
-    else { if (swapT < 1) swapT = 1; if (pair === -5) setPair(base); yarn.u.uMix.value = mix; }
+    if (replaying) { yarn.u.uMix.value = swapT; mix = swapT; if (!swapT_loaded) { yarn.pair(swapFrom, swapCol, nameOf(swapAt), colOf(swapAt)); swapT_loaded = true; pair = -5; } }
+    else { swapT = 1; if (pair === -5) setPair(base); yarn.u.uMix.value = mix; }
 
     const x = A.x + (B.x - A.x) * f, y = A.y + (B.y - A.y) * f, s = A.s + (B.s - A.s) * f;
     const unit = 2 * Math.tan(FOV * Math.PI / 360) * D / H, scale = s * unit / 2.2;
@@ -183,7 +189,7 @@ function start3d() {
     dirty = false;
     renderer.render(scene, cam);
   }
-  const work2 = new T.Vector3(); let swapFrom = 'bag', swapCol = null, swapT_loaded = true, shown = ['bag', orderHex()];
+  const work2 = new T.Vector3(); let swapFrom = 'bag', swapCol = null, swapT_loaded = true, swapAt = custom, shown = ['bag', orderHex()];
 
   addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse') ptr.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2);
@@ -193,9 +199,11 @@ function start3d() {
   stages.forEach(s => s.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; spinV = 0; document.body.classList.add('dragging'); }));
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { drag = null; document.body.classList.remove('dragging'); });
 
+  const replay = () => { if (Math.abs(p - swapAt) < .02) { swapT = 0; swapT_loaded = false; } else dirty = 'load'; };
   scene3d = {
-    recolour() { shown = [order.piece, orderHex()]; if (pair === custom) yarn.paint(0, order.piece, orderHex()); if (pair + 1 === custom || pair === -5) yarn.paint(1, order.piece, orderHex()); },
-    swap() { [swapFrom, swapCol] = shown; shown = [order.piece, orderHex()]; if (Math.abs(p - custom) < .02) { swapT = 0; swapT_loaded = false; } else dirty = 'load'; }
+    recolour() { shown = [order.piece, orderHex()]; if (pair === custom) yarn.paint(0, order.piece, orderHex()); if (pair + 1 === custom || (pair === -5 && swapAt === custom)) yarn.paint(1, order.piece, orderHex()); },
+    swap() { [swapFrom, swapCol] = shown; shown = [order.piece, orderHex()]; swapAt = custom; replay(); },
+    photo() { swapFrom = 'ball'; swapCol = null; swapAt = photo; replay(); }
   };
   canvas.addEventListener('webglcontextlost', () => document.documentElement.classList.add('flat'));
   canvas.addEventListener('webglcontextrestored', () => document.documentElement.classList.remove('flat'));
